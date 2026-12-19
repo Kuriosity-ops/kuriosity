@@ -1,6 +1,6 @@
 /* Google Tag Manager for every Kuriosity page.
    Paste your container ID below (it looks like GTM-ABC1234). Leave '' to switch tracking off. */
-var KURIOSITY_GTM_ID = '';
+var KURIOSITY_GTM_ID = 'GTM-N7GFPTZM';
 
 (function (id) {
   window.dataLayer = window.dataLayer || [];
