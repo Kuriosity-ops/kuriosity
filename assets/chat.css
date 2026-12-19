@@ -25,3 +25,6 @@
 .kc-form button:hover{background:#2B7A2B}
 .kc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:480px){.kc-launch{height:56px;padding:0 18px 0 16px;font-size:15px}.kc-panel{right:12px;bottom:84px;height:calc(100vh - 100px)}#k-wa-float{bottom:86px !important}}
+/* Leave room at the very bottom so the floating buttons never cover the footer */
+body{padding-bottom:168px;background:#F7F3EA}
+@media (max-width:480px){body{padding-bottom:156px}}
