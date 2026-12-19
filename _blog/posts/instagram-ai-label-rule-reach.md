@@ -1,5 +1,5 @@
 ---
-title: Instagram's new AI label rule: how to keep your reach in 2027
+title: Instagram's AI crackdown: unlabeled AI posts lose reach. Here's how to stay safe
 date: 2026-12-19
 description: Since 2 December, Instagram stops showing unlabeled realistic AI images and videos to new people. Here is what counts as AI content, what doesn't, and how businesses should post from now on.
 tag: Social media
