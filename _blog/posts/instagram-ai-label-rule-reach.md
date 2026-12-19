@@ -8,7 +8,7 @@ sources:
 - [Instagram cracks down on undisclosed realistic AI-generated content (TechCrunch)](https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/)
 - [Instagram updates December 2026: what changed (Chatplace)](https://blog.chatplace.io/en/instagram-update-what-changed/)
 ---
-Many small businesses now use AI tools to make product photos, model shots and short videos. Instagram has just changed the rules for that content, and ignoring it can quietly cut your reach.
+Brands and creators everywhere now use AI tools to make product photos, model shots and short videos. Instagram has just changed the rules for that content, and knowing them helps you keep your reach growing.
 
 ## What Instagram changed
 

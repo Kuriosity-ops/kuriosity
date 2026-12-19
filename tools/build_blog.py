@@ -32,7 +32,6 @@ KEYWORD_LINKS = {
     'digital marketing agency in hyderabad': '/',
     'digital marketing agency': '/',
     'digital marketing': '/',
-    'small businesses': '/',
     'social media marketing agency': '/social-media',
     'social media management': '/social-media',
     'social media marketing': '/social-media',
