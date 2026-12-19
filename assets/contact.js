@@ -22,9 +22,20 @@ var KURIOSITY = {
   if (C.EMAIL && document.getElementById('k-email')) { var e = document.getElementById('k-email'); e.href = 'mailto:' + C.EMAIL; e.textContent = C.EMAIL; e.hidden = false; }
   /* After a successful enquiry: remember a few details and open the thank-you page
      (Google Tag Manager counts a lead there). Used by the form and by Kurio. */
+  /* Keep tracking details (gtm_debug for GTM Preview, utm_*, gclid, fbclid) when moving to /thank-you.
+     They are saved on the first page a visitor lands on, so they survive clicks between pages. */
+  var KEEP = /^(gtm_|utm_|gclid$|gbraid$|wbraid$|fbclid$|msclkid$|_gl$)/;
+  try {
+    var q = new URLSearchParams(location.search), saved = new URLSearchParams(sessionStorage.getItem('k_params') || ''), any = false;
+    q.forEach(function (v, k) { if (KEEP.test(k)) { saved.set(k, v); any = true; } });
+    if (any) sessionStorage.setItem('k_params', saved.toString());
+  } catch (e) {}
+  function keepParams() {
+    try { var s = sessionStorage.getItem('k_params'); return s ? '?' + s : ''; } catch (e) { return ''; }
+  }
   window.kuriosityThankYou = function (lead) {
     try { sessionStorage.setItem('k_lead', JSON.stringify({ name: lead.name || '', service: lead.service || '', source: lead.source || 'Website form', page: location.pathname })); } catch (e) {}
-    location.href = '/thank-you';
+    location.href = '/thank-you' + keepParams();
   };
   /* Never keep a visitor waiting: if a request is slow, carry on after a few seconds.
      keepalive lets the request finish even after the page moves to /thank-you. */
