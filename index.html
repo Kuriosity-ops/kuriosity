@@ -324,6 +324,7 @@ input,textarea,select{font:inherit}
 <label style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Name<input name="name" type="text" required autocomplete="name" placeholder="Your name" style="height: 48px; border: 1px solid #D6D1C7; border-radius: 12px; padding: 0 14px; background: #FBFAF7"></label>
 <label style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Email or phone<input name="contact" type="text" required autocomplete="email" placeholder="you@brand.com" style="height: 48px; border: 1px solid #D6D1C7; border-radius: 12px; padding: 0 14px; background: #FBFAF7"></label>
 </div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Business name <span style="font-weight: 400; color: #5D606A">(optional)</span><input name="business" type="text" autocomplete="organization" placeholder="Your business or brand" style="height: 48px; border: 1px solid #D6D1C7; border-radius: 12px; padding: 0 14px; background: #FBFAF7"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">What do you need help with?<select name="service" style="height: 48px; border: 1px solid #D6D1C7; border-radius: 12px; padding: 0 12px; background: #FBFAF7"><option>Social media management</option><option>Content and reels</option><option>Meta or Google ads</option><option>SEO and Google Business Profile</option><option>Not sure yet</option></select></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Tell us about your goals<textarea name="message" rows="4" placeholder="Where are you now, and where do you want to be?" style="border: 1px solid #D6D1C7; border-radius: 12px; padding: 12px 14px; background: #FBFAF7; resize: vertical"></textarea></label>
 <button id="k-send" type="submit" class="nb-btn" style="height: 52px; border: none; border-radius: 999px; background: #16181D; color: #FFFFFF; font-weight: 600; font-size: 16px; cursor: pointer">Send message</button>
@@ -354,8 +355,10 @@ input,textarea,select{font:inherit}
    EMAIL: where contact-form messages should arrive, e.g. 'you@gmail.com'
           (the very first message sends you a one-time "Activate" email from FormSubmit; click it once)
    WHATSAPP: your number with country code, digits only, e.g. '919876543210'
+   SHEET_URL: the Google Sheets "Web app" link (ends in /exec). Every form message is also added to the Leads tab.
    Leave a value as '' to hide that option. */
 var KURIOSITY = {
+  SHEET_URL: '',
   EMAIL: 's29666963@gmail.com',
   WHATSAPP: '917032514673'
 };
@@ -373,18 +376,22 @@ var KURIOSITY = {
   function say(msg, ok) { status.textContent = msg; status.style.color = ok ? '#2B7A2B' : '#9A3412'; }
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
-    var d = { name: f.name.value.trim(), contact: f.contact.value.trim(), service: f.service.value, message: f.message.value.trim() };
+    var d = { name: f.name.value.trim(), business: f.business.value.trim(), contact: f.contact.value.trim(), service: f.service.value, message: f.message.value.trim() };
     if (!d.name || !d.contact) { say('Please add your name and an email or phone number so we can reply.', false); (d.name ? f.contact : f.name).focus(); return; }
-    var text = 'Hi Kuriosity! I\'m ' + d.name + ' (' + d.contact + ').\nI need help with: ' + d.service + (d.message ? '\n' + d.message : '');
+    var toSheet = C.SHEET_URL ? fetch(C.SHEET_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(d) }).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
+    var text = 'Hi Kuriosity! I\'m ' + d.name + (d.business ? ' from ' + d.business : '') + ' (' + d.contact + ').\nI need help with: ' + d.service + (d.message ? '\n' + d.message : '');
     function viaWhatsApp() { window.open(waBase + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); say('WhatsApp is opening with your message. Just press send.', true); }
     if (C.EMAIL) {
       btn.disabled = true; btn.textContent = 'Sending…';
       fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.EMAIL), {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ name: d.name, 'email or phone': d.contact, service: d.service, message: d.message, _subject: 'New enquiry from the Kuriosity website', _template: 'table', _captcha: 'false' })
+        body: JSON.stringify({ name: d.name, business: d.business, 'email or phone': d.contact, service: d.service, message: d.message, _subject: 'New enquiry from the Kuriosity website', _template: 'table', _captcha: 'false' })
       }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (j) { if (j && String(j.success) === 'false') { say(j.message || 'Please try again in a moment.', false); return; } form.reset(); say('Thank you, ' + d.name + '! We got your message and will get back to you soon.', true); })
         .catch(function () { if (waBase) viaWhatsApp(); else say('Sorry, that didn’t go through. Please try again in a moment.', false); })
         .then(function () { btn.disabled = false; btn.textContent = 'Send message'; });
+    } else if (C.SHEET_URL) {
+      btn.disabled = true; btn.textContent = 'Sending…';
+      toSheet.then(function (ok) { if (ok) { form.reset(); say('Thank you, ' + d.name + '! We got your message and will get back to you soon.', true); } else if (waBase) viaWhatsApp(); else say('Sorry, that didn’t go through. Please try again in a moment.', false); btn.disabled = false; btn.textContent = 'Send message'; });
     } else if (waBase) { viaWhatsApp(); }
     else { say('Thanks for your interest! Our contact form is being set up. Please check back very soon.', false); }
   });
