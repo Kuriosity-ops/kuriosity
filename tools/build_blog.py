@@ -31,6 +31,8 @@ SITE_PAGES = ['', 'social-media', 'ads', 'seo', 'blog']
 KEYWORD_LINKS = {
     'digital marketing agency in hyderabad': '/',
     'digital marketing agency': '/',
+    'digital marketing': '/',
+    'small businesses': '/',
     'social media marketing agency': '/social-media',
     'social media management': '/social-media',
     'social media marketing': '/social-media',
@@ -40,15 +42,20 @@ KEYWORD_LINKS = {
     'google ads': '/ads',
     'meta ads': '/ads',
     'facebook ads': '/ads',
+    'facebook and instagram ads': '/ads',
+    'facebook or instagram ads': '/ads',
+    'advantage+': '/ads',
     'instagram ads': '/ads',
     'performance max': '/ads',
     'local seo services': '/seo',
     'local seo': '/seo',
     'google business profile': '/seo',
     'seo services': '/seo',
+    'search console': '/seo',
     'seo': '/seo',
     'free audit': '/#contact',
     'free mini audit': '/#contact',
+    'instagram': '/social-media',
 }
 
 idx_path = os.path.join(ROOT, 'index.html')
@@ -102,13 +109,17 @@ def inline(t):
         return f'<a href="{html.escape(url)}"{" target=\"_blank\" rel=\"noopener\"" if ext else ""} style="color: {LEAF}">{text}</a>'
     return re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', link, t)
 
+MAX_LINKS_PER_PAGE, MAX_LINKS = 2, 7
+
 def autolink(body_html):
-    """Link the first mention of each keyword to its page, skipping text already inside links or headings."""
-    used = set(re.findall(r'href="(/[^"#]*(?:#contact)?)"', body_html))
+    """Link the first mention of each keyword to its Kuriosity page (up to 2 links per page, 7 per post),
+    skipping text already inside links or headings."""
+    from collections import Counter
+    used = Counter(re.findall(r'href="(/[^"#]*(?:#contact)?)"', body_html))
+    total = 0
     parts = re.split(r'(<a\b.*?</a>|<h[23]\b.*?</h[23]>|<[^>]+>)', body_html, flags=re.S)
-    for phrase in KEYWORD_LINKS:
-        url = KEYWORD_LINKS[phrase]
-        if url in used:
+    for phrase, url in KEYWORD_LINKS.items():
+        if used[url] >= MAX_LINKS_PER_PAGE or total >= MAX_LINKS:
             continue
         rx = re.compile(r'(?<![\w-])(' + re.escape(phrase) + r')(?![\w-])', re.I)
         for i, p in enumerate(parts):
@@ -118,7 +129,7 @@ def autolink(body_html):
             if m:
                 a = f'<a href="{url}" style="color: {LEAF}; font-weight: 500">{m.group(1)}</a>'
                 parts[i:i + 1] = [p[:m.start()], a, p[m.end():]]
-                used.add(url)
+                used[url] += 1; total += 1
                 break
     return ''.join(parts)
 
