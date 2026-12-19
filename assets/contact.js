@@ -26,16 +26,19 @@ var KURIOSITY = {
     try { sessionStorage.setItem('k_lead', JSON.stringify({ name: lead.name || '', service: lead.service || '', source: lead.source || 'Website form', page: location.pathname })); } catch (e) {}
     location.href = '/thank-you';
   };
+  /* Never keep a visitor waiting: if a request is slow, carry on after a few seconds.
+     keepalive lets the request finish even after the page moves to /thank-you. */
+  function within(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(function () { r('slow'); }, ms); })]); }
   window.kuriosityEmail = function (d, subject) {
     if (!C.EMAIL) return Promise.resolve(false);
-    return fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.EMAIL), {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    return within(fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.EMAIL), {
+      method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify({ name: d.name, business: d.business, 'email or phone': d.contact, service: d.service, message: d.message, _subject: subject, _template: 'table', _captcha: 'false' })
-    }).then(function (r) { return r.ok ? r.json() : { success: 'false' }; }).then(function (j) { return !(j && String(j.success) === 'false'); }, function () { return false; });
+    }).then(function (r) { return r.ok ? r.json() : { success: 'false' }; }).then(function (j) { return !(j && String(j.success) === 'false'); }, function () { return false; }), 4000);
   };
   window.kuriosityToSheet = function (d) {
     if (!C.SHEET_URL) return Promise.resolve(false);
-    return fetch(C.SHEET_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(d) }).then(function () { return true; }, function () { return false; });
+    return within(fetch(C.SHEET_URL, { method: 'POST', mode: 'no-cors', keepalive: true, body: new URLSearchParams(d) }).then(function () { return true; }, function () { return false; }), 4000);
   };
 
   var form = document.getElementById('k-form');
