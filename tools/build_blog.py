@@ -32,7 +32,6 @@ KEYWORD_LINKS = {
     'digital marketing agency in hyderabad': '/',
     'digital marketing agency': '/',
     'digital marketing': '/',
-    'small businesses': '/',
     'social media marketing agency': '/social-media',
     'social media management': '/social-media',
     'social media marketing': '/social-media',
@@ -111,27 +110,45 @@ def inline(t):
 
 MAX_LINKS_PER_PAGE, MAX_LINKS = 2, 7
 
+# Owner's rule: never link to the Kuriosity site from anything negative. A paragraph, list item or quote
+# that contains any of these words gets no automatic links at all.
+NEGATIVE = re.compile(r"\b(los[et]|loses|losing|drop\w*|declin\w*|fall\w*|fell|penalt\w*|punish\w*|hurt\w*|harm\w*|damag\w*|"
+                      r"risk\w*|warn\w*|ban\w*|block\w*|spam\w*|cut\w*|kill\w*|fail\w*|wrong|mistake\w*|error\w*|"
+                      r"crackdown|crack\w* down|suppress\w*|exclud\w*|demot\w*|restrict\w*|limit\w*|problem\w*|bad|worse|worst|"
+                      r"scam\w*|fake|fraud\w*|myth\w*|rumou?r\w*|bug\w*|broken|dead|threat\w*|danger\w*|not be|no longer|"
+                      r"stop\w*|offender\w*|violat\w*|tired|slow\w*|confus\w*|unclear|nothing to)\b", re.I)
+
 def autolink(body_html):
-    """Link the first mention of each keyword to its Kuriosity page (up to 2 links per page, 7 per post),
-    skipping text already inside links or headings."""
+    """Link the first mention of each keyword to its Kuriosity page (up to 2 links per page, 7 per post).
+    Skips text already inside links or headings, and every block that sounds negative (see NEGATIVE)."""
     from collections import Counter
     used = Counter(re.findall(r'href="(/[^"#]*(?:#contact)?)"', body_html))
     total = 0
-    parts = re.split(r'(<a\b.*?</a>|<h[23]\b.*?</h[23]>|<[^>]+>)', body_html, flags=re.S)
+    blocks = [b for b in re.split(r'(<(?:p|li|blockquote|h2|h3)\b.*?</(?:p|li|blockquote|h2|h3)>)', body_html, flags=re.S) if b]
+    linkable = []
+    for b in blocks:
+        text = re.sub(r'<[^>]+>', ' ', b)
+        linkable.append(not NEGATIVE.search(text))
     for phrase, url in KEYWORD_LINKS.items():
         if used[url] >= MAX_LINKS_PER_PAGE or total >= MAX_LINKS:
             continue
         rx = re.compile(r'(?<![\w-])(' + re.escape(phrase) + r')(?![\w-])', re.I)
-        for i, p in enumerate(parts):
-            if not p or p.startswith('<'):
+        done = False
+        for bi, b in enumerate(blocks):
+            if done or not linkable[bi]:
                 continue
-            m = rx.search(p)
-            if m:
-                a = f'<a href="{url}" style="color: {LEAF}; font-weight: 500">{m.group(1)}</a>'
-                parts[i:i + 1] = [p[:m.start()], a, p[m.end():]]
-                used[url] += 1; total += 1
-                break
-    return ''.join(parts)
+            parts = re.split(r'(<a\b.*?</a>|<h[23]\b.*?</h[23]>|<[^>]+>)', b, flags=re.S)
+            for i, p in enumerate(parts):
+                if not p or p.startswith('<'):
+                    continue
+                m = rx.search(p)
+                if m:
+                    a = f'<a href="{url}" style="color: {LEAF}; font-weight: 500">{m.group(1)}</a>'
+                    parts[i:i + 1] = [p[:m.start()], a, p[m.end():]]
+                    blocks[bi] = ''.join(parts)
+                    used[url] += 1; total += 1; done = True
+                    break
+    return ''.join(blocks)
 
 P = 'font-size: 18px; line-height: 1.75; color: #33363D; margin: 0 0 22px'
 H2 = "font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: clamp(26px, 3vw, 34px); line-height: 1.15; letter-spacing: -0.02em; margin: 44px 0 16px"
@@ -318,6 +335,10 @@ def main():
                    key=lambda p: (p['date'], p['slug']), reverse=True)
     today = date.today()
     posts = [p for p in posts if p['date'] <= today]  # a post dated in the future waits for its day
+    for p in posts:  # titles and descriptions become link cards on the home page and blog, so keep them positive
+        bad = NEGATIVE.search(p['title'] + ' ' + p['description'])
+        if bad:
+            print(f'WARNING: {p["slug"]}: title/description has the negative word "{bad.group(0)}". Its card links to the post, so reword it.')
     out = os.path.join(ROOT, 'blog')
     os.makedirs(out, exist_ok=True)
     keep = {f'{p["slug"]}.html' for p in posts} | {'index.html', 'feed.xml'}

@@ -1,14 +1,14 @@
 ---
-title: Instagram's AI crackdown: unlabeled AI posts lose reach. Here's how to stay safe
+title: Instagram's new AI label: how to keep your reach growing in 2027
 date: 2026-12-19
-description: Since 2 December, Instagram stops showing unlabeled realistic AI images and videos to new people. Here is what counts as AI content, what doesn't, and how businesses should post from now on.
+description: Instagram now asks for an AI label on realistic AI images and videos. Here is what counts, what doesn't, and simple steps to keep reaching new people.
 tag: Social media
 keyword: instagram ai label rule
 sources:
 - [Instagram cracks down on undisclosed realistic AI-generated content (TechCrunch)](https://techcrunch.com/2026/12/02/instagram-cracks-down-on-undisclosed-realistic-ai-generated-content/)
 - [Instagram updates December 2026: what changed (Chatplace)](https://blog.chatplace.io/en/instagram-update-what-changed/)
 ---
-Many small businesses now use AI tools to make product photos, model shots and short videos. Instagram has just changed the rules for that content, and ignoring it can quietly cut your reach.
+Brands and creators everywhere now use AI tools to make product photos, model shots and short videos. Instagram has just changed the rules for that content, and knowing them helps you keep your reach growing.
 
 ## What Instagram changed
 
