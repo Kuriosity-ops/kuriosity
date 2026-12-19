@@ -1,7 +1,7 @@
 ---
 title: Meta's Andromeda update explained: why your ads need different creatives, not more targeting
 date: 2026-12-19
-description: Meta's upgraded Andromeda AI now scores every eligible ad, over a billion a second. What changed, what is myth, and how to make Facebook and Instagram ads that win.
+description: Meta's upgraded Andromeda AI now scores every eligible ad, over a billion a second. What changed, what is true, and how to make Facebook and Instagram ads that win.
 tag: Ads
 keyword: meta andromeda update
 sources:

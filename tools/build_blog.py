@@ -335,6 +335,10 @@ def main():
                    key=lambda p: (p['date'], p['slug']), reverse=True)
     today = date.today()
     posts = [p for p in posts if p['date'] <= today]  # a post dated in the future waits for its day
+    for p in posts:  # titles and descriptions become link cards on the home page and blog, so keep them positive
+        bad = NEGATIVE.search(p['title'] + ' ' + p['description'])
+        if bad:
+            print(f'WARNING: {p["slug"]}: title/description has the negative word "{bad.group(0)}". Its card links to the post, so reword it.')
     out = os.path.join(ROOT, 'blog')
     os.makedirs(out, exist_ok=True)
     keep = {f'{p["slug"]}.html' for p in posts} | {'index.html', 'feed.xml'}
