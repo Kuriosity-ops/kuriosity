@@ -6,7 +6,7 @@
   var WA = C.WHATSAPP ? 'https://wa.me/' + C.WHATSAPP.replace(/\D/g, '') : '';
   var PAGE = (location.pathname.replace(/^\/|\.html$/g, '') || 'home');
 
-  var MENU = ['Our services', 'Pricing', 'How it works', 'How soon are results?', 'Get a free audit'];
+  var MENU = ['Our services', 'Cost & free quote', 'How it works', 'How soon are results?', 'Get a free audit'];
   if (WA) MENU.push('Chat on WhatsApp');
 
   var A = {
@@ -16,7 +16,7 @@
     ads: 'We run Facebook, Instagram and Google ads aimed at real enquiries, not just likes. You keep your own ad accounts, and we report every rupee in plain language.\nMore: <a href="/ads">Ads page</a>',
     seo: 'We help you show up on Google Search and Maps: Google Business Profile setup, reviews, local keywords and fixes on your existing website.\nMore: <a href="/seo">SEO page</a>',
     whatsapp: 'We run WhatsApp broadcasts, offers and follow-ups that bring past customers back to buy again.',
-    pricing: 'Every plan is a custom quote, because it depends on your goals and budget. Plans are monthly, with no long contracts. Ad spend (for Meta or Google) is paid directly to them, separate from our fee.\nThe first step is always a free mini audit. Want one?',
+    pricing: 'There are no fixed packages. Every business gets its own quote, based on your goals and budget, with no long contracts. Ad spend (for Meta or Google) is paid directly to them, separate from our fee.\nIt starts with a free mini audit and quote. Want one?',
     how: '1. Free mini audit of your current marketing\n2. A simple plan with goals you approve\n3. We create and run everything\n4. A monthly report in plain language, and we keep improving',
     time: 'Better-looking content shows up right away. Ads can bring enquiries within the first few weeks. Social media growth and SEO usually build over 2 to 6 months.',
     contract: 'No long contracts. Plans run month to month, and you can pause or change them anytime.',
@@ -101,7 +101,7 @@
     var old = log.querySelector('.kc-chips'); if (old) old.remove();
     if (step) return leadStep(text);
     var t = text.toLowerCase(), key = null;
-    var direct = { 'our services': 'services', 'pricing': 'pricing', 'how it works': 'how', 'how soon are results?': 'time', 'get a free audit': 'lead',
+    var direct = { 'our services': 'services', 'cost & free quote': 'pricing', 'how it works': 'how', 'how soon are results?': 'time', 'get a free audit': 'lead',
       'social media': 'social', 'ads': 'ads', 'seo & google': 'seo', 'whatsapp marketing': 'whatsapp', 'yes, free audit': 'lead', 'back to menu': 'menu' };
     key = direct[t] || null;
     if (!key) for (var i = 0; i < RULES.length; i++) if (RULES[i][0].test(t)) { key = RULES[i][1]; break; }
