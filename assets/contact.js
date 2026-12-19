@@ -17,31 +17,44 @@ var KURIOSITY = {
   var waBase = C.WHATSAPP ? 'https://wa.me/' + C.WHATSAPP.replace(/\D/g, '') : '';
   if (waBase) {
     var hello = waBase + '?text=' + encodeURIComponent('Hi Kuriosity! I found your website and would like to know more.');
-    ['k-wa-inline', 'k-wa-float'].forEach(function (id) { var a = document.getElementById(id); a.href = hello; a.hidden = false; });
+    ['k-wa-inline', 'k-wa-float'].forEach(function (id) { var a = document.getElementById(id); if (a) { a.href = hello; a.hidden = false; } });
   }
-  if (C.EMAIL) { var e = document.getElementById('k-email'); e.href = 'mailto:' + C.EMAIL; e.textContent = C.EMAIL; e.hidden = false; }
-  var form = document.getElementById('k-form'), f = form.elements, status = document.getElementById('k-status'), btn = document.getElementById('k-send');
+  if (C.EMAIL && document.getElementById('k-email')) { var e = document.getElementById('k-email'); e.href = 'mailto:' + C.EMAIL; e.textContent = C.EMAIL; e.hidden = false; }
+  /* After a successful enquiry: remember a few details and open the thank-you page
+     (Google Tag Manager counts a lead there). Used by the form and by Kurio. */
+  window.kuriosityThankYou = function (lead) {
+    try { sessionStorage.setItem('k_lead', JSON.stringify({ name: lead.name || '', service: lead.service || '', source: lead.source || 'Website form', page: location.pathname })); } catch (e) {}
+    location.href = '/thank-you';
+  };
+  window.kuriosityEmail = function (d, subject) {
+    if (!C.EMAIL) return Promise.resolve(false);
+    return fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.EMAIL), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ name: d.name, business: d.business, 'email or phone': d.contact, service: d.service, message: d.message, _subject: subject, _template: 'table', _captcha: 'false' })
+    }).then(function (r) { return r.ok ? r.json() : { success: 'false' }; }).then(function (j) { return !(j && String(j.success) === 'false'); }, function () { return false; });
+  };
+  window.kuriosityToSheet = function (d) {
+    if (!C.SHEET_URL) return Promise.resolve(false);
+    return fetch(C.SHEET_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(d) }).then(function () { return true; }, function () { return false; });
+  };
+
+  var form = document.getElementById('k-form');
+  if (!form) return;
+  var f = form.elements, status = document.getElementById('k-status'), btn = document.getElementById('k-send');
   function say(msg, ok) { status.textContent = msg; status.style.color = ok ? '#2B7A2B' : '#9A3412'; }
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var d = { name: f.name.value.trim(), business: f.business.value.trim(), contact: f.contact.value.trim(), service: f.service.value, message: f.message.value.trim() };
     if (!d.name || !d.contact) { say('Please add your name and an email or phone number so we can reply.', false); (d.name ? f.contact : f.name).focus(); return; }
     if (form.getAttribute('data-page')) d.message = '[' + form.getAttribute('data-page') + ' page] ' + d.message;
-    var toSheet = C.SHEET_URL ? fetch(C.SHEET_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(d) }).then(function () { return true; }, function () { return false; }) : Promise.resolve(false);
     var text = 'Hi Kuriosity! I\'m ' + d.name + (d.business ? ' from ' + d.business : '') + ' (' + d.contact + ').\nI need help with: ' + d.service + (d.message ? '\n' + d.message : '');
     function viaWhatsApp() { window.open(waBase + '?text=' + encodeURIComponent(text), '_blank', 'noopener'); say('WhatsApp is opening with your message. Just press send.', true); }
-    if (C.EMAIL) {
-      btn.disabled = true; btn.textContent = 'Sending…';
-      fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.EMAIL), {
-        method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ name: d.name, business: d.business, 'email or phone': d.contact, service: d.service, message: d.message, _subject: 'New enquiry from the Kuriosity website', _template: 'table', _captcha: 'false' })
-      }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (j) { if (j && String(j.success) === 'false') { say(j.message || 'Please try again in a moment.', false); return; } form.reset(); say('Thank you, ' + d.name + '! We got your message and will get back to you soon.', true); })
-        .catch(function () { if (waBase) viaWhatsApp(); else say('Sorry, that didn’t go through. Please try again in a moment.', false); })
-        .then(function () { btn.disabled = false; btn.textContent = 'Send message'; });
-    } else if (C.SHEET_URL) {
-      btn.disabled = true; btn.textContent = 'Sending…';
-      toSheet.then(function (ok) { if (ok) { form.reset(); say('Thank you, ' + d.name + '! We got your message and will get back to you soon.', true); } else if (waBase) viaWhatsApp(); else say('Sorry, that didn’t go through. Please try again in a moment.', false); btn.disabled = false; btn.textContent = 'Send message'; });
-    } else if (waBase) { viaWhatsApp(); }
-    else { say('Thanks for your interest! Our contact form is being set up. Please check back very soon.', false); }
+    if (!C.EMAIL && !C.SHEET_URL) { if (waBase) viaWhatsApp(); else say('Thanks for your interest! Our contact form is being set up. Please check back very soon.', false); return; }
+    btn.disabled = true; btn.textContent = 'Sending…';
+    Promise.all([kuriosityToSheet(d), kuriosityEmail(d, 'New enquiry from the Kuriosity website')]).then(function (res) {
+      if (res[0] || res[1]) { say('Thank you, ' + d.name + '! Taking you to the next step…', true); kuriosityThankYou({ name: d.name, service: d.service, source: 'Website form' }); return; }
+      btn.disabled = false; btn.textContent = 'Send message';
+      if (waBase) viaWhatsApp(); else say('Sorry, that didn’t go through. Please try again in a moment.', false);
+    });
   });
 })();

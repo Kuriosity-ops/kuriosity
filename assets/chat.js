@@ -142,15 +142,12 @@
   function send() {
     var msg = '[Website chat · ' + PAGE + ' page] ' + (lead.message || '') + (asked.length ? ' | Asked about: ' + asked.slice(-5).join('; ') : '');
     var data = { name: lead.name, business: lead.business, contact: lead.contact, service: lead.service, message: msg, source: 'Website chat' };
-    var jobs = [];
-    if (C.SHEET_URL) jobs.push(fetch(C.SHEET_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams(data) }).then(function () { return true; }, function () { return false; }));
-    if (C.EMAIL) jobs.push(fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.EMAIL), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({ name: data.name, business: data.business, 'email or phone': data.contact, service: data.service, message: msg, _subject: 'New chat lead from the Kuriosity website', _template: 'table', _captcha: 'false' }) })
-      .then(function (r) { return r.ok; }, function () { return false; }));
+    var jobs = [window.kuriosityToSheet ? kuriosityToSheet(data) : Promise.resolve(false),
+                window.kuriosityEmail ? kuriosityEmail(data, 'New chat lead from the Kuriosity website') : Promise.resolve(false)];
     bot('Sending your details…');
     Promise.all(jobs).then(function (res) {
       log.lastChild.remove();
-      if (res.some(Boolean)) bot('Thank you, ' + esc(lead.name) + '! Your details are with the Kuriosity team. They’ll get back to you soon with your free mini audit.' + (WA ? '\nIn a hurry? Message us on WhatsApp too.' : ''));
+      if (res.some(Boolean)) { bot('Thank you, ' + esc(lead.name) + '! Your details are with the Kuriosity team. Taking you to the next step…'); setTimeout(function () { if (window.kuriosityThankYou) kuriosityThankYou({ name: lead.name, service: lead.service, source: 'Website chat' }); }, 1400); return; }
       else bot('Sorry, something went wrong sending your details.' + (WA ? ' Please message us on WhatsApp instead.' : ' Please use the contact form on this page.'));
       chips((WA ? ['Chat on WhatsApp'] : []).concat(['Back to menu']));
     });
