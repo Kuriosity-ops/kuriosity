@@ -382,7 +382,7 @@ var KURIOSITY = {
       fetch('https://formsubmit.co/ajax/' + encodeURIComponent(C.EMAIL), {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ name: d.name, 'email or phone': d.contact, service: d.service, message: d.message, _subject: 'New enquiry from the Kuriosity website', _template: 'table', _captcha: 'false' })
-      }).then(function (r) { if (!r.ok) throw new Error(); form.reset(); say('Thank you, ' + d.name + '! We got your message and will get back to you soon.', true); })
+      }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (j) { if (j && String(j.success) === 'false') { say(j.message || 'Please try again in a moment.', false); return; } form.reset(); say('Thank you, ' + d.name + '! We got your message and will get back to you soon.', true); })
         .catch(function () { if (waBase) viaWhatsApp(); else say('Sorry, that didn’t go through. Please try again in a moment.', false); })
         .then(function () { btn.disabled = false; btn.textContent = 'Send message'; });
     } else if (waBase) { viaWhatsApp(); }
