@@ -1,4 +1,4 @@
-/* Kuri: Kuriosity's website chat assistant.
+/* Kurio: Kuriosity's website chat assistant.
    A free, rule-based helper (no paid AI). It answers common questions and passes leads
    to the CRM sheet + email using the settings in /assets/contact.js (KURIOSITY). */
 (function () {
@@ -10,7 +10,7 @@
   if (WA) MENU.push('Chat on WhatsApp');
 
   var A = {
-    hello: 'Hi! I’m Kuri, Kuriosity’s automated assistant. I can answer quick questions or get you a free mini audit. What would you like to know?',
+    hello: 'Hi! I’m Kurio, Kuriosity’s automated assistant. I can answer quick questions or get you a free mini audit. What would you like to know?',
     services: 'We only do digital marketing:\n• Social media management and reels\n• Meta ads (Facebook and Instagram) and Google ads\n• SEO and Google Business Profile\n• WhatsApp marketing\nWhich one interests you?',
     social: 'We plan, design and post your Instagram and Facebook content, including reels, and help you reply to comments and DMs. You approve everything first.\nMore: <a href="/social-media">Social media page</a>',
     ads: 'We run Facebook, Instagram and Google ads aimed at real enquiries, not just likes. You keep your own ad accounts, and we report every rupee in plain language.\nMore: <a href="/ads">Ads page</a>',
@@ -49,11 +49,11 @@
   var asked = [], lead = null, step = null;
   var el = function (tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
-  var launch = el('button', 'kc-launch', '<span class="kc-dot" aria-hidden="true"></span>Ask Kuri');
+  var launch = el('button', 'kc-launch', '<span class="kc-dot" aria-hidden="true"></span>Ask Kurio');
   launch.type = 'button'; launch.setAttribute('aria-expanded', 'false'); launch.setAttribute('aria-controls', 'kc-panel');
   var panel = el('div', 'kc-panel'); panel.id = 'kc-panel'; panel.hidden = true;
-  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chat with Kuri, Kuriosity’s automated assistant');
-  panel.innerHTML = '<div class="kc-head"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#F7F3EA"></rect><path d="M11 8 V24 M21.5 8 L12.5 16.5 L21.5 24" fill="none" stroke="#16181D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="24" cy="9" r="2.6" fill="#8FD14F"></circle></svg><div><b>Kuri</b><small>Automated assistant · replies instantly</small></div><button type="button" class="kc-close" aria-label="Close chat">×</button></div>' +
+  panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chat with Kurio, Kuriosity’s automated assistant');
+  panel.innerHTML = '<div class="kc-head"><svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#F7F3EA"></rect><path d="M11 8 V24 M21.5 8 L12.5 16.5 L21.5 24" fill="none" stroke="#16181D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="24" cy="9" r="2.6" fill="#8FD14F"></circle></svg><div><b>Kurio</b><small>Automated assistant · replies instantly</small></div><button type="button" class="kc-close" aria-label="Close chat">×</button></div>' +
     '<div class="kc-log" aria-live="polite"></div>' +
     '<form class="kc-form"><label class="kc-sr" for="kc-input">Type your message</label><input id="kc-input" autocomplete="off" placeholder="Type a question…"><button type="submit" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button></form>';
   document.body.appendChild(panel); document.body.appendChild(launch);
@@ -74,7 +74,7 @@
     log.appendChild(box); scroll();
   }
   function waLink() {
-    var t = 'Hi Kuriosity! I was chatting with Kuri on your website' + (asked.length ? ' about: ' + asked.slice(-3).join(', ') : '') + '.';
+    var t = 'Hi Kuriosity! I was chatting with Kurio on your website' + (asked.length ? ' about: ' + asked.slice(-3).join(', ') : '') + '.';
     return WA + '?text=' + encodeURIComponent(t);
   }
   function after() { chips(MENU); }

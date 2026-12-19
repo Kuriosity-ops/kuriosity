@@ -1,4 +1,4 @@
-/* Kuri: Kuriosity's website chat assistant */
+/* Kurio: Kuriosity's website chat assistant */
 .kc-launch{position:fixed;right:20px;bottom:20px;z-index:30;display:flex;align-items:center;gap:10px;height:60px;padding:0 22px 0 18px;border:none;border-radius:999px;background:#16181D;color:#fff;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 12px 32px -12px rgba(22,24,29,.6)}
 .kc-launch:hover{background:#2B7A2B}
 .kc-launch .kc-dot{width:10px;height:10px;border-radius:50%;background:#8FD14F;box-shadow:0 0 0 4px rgba(143,209,79,.25)}
